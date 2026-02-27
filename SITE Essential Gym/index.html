@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<!-- ================= HEAD (Configurações da Página) ================= -->
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Essential Gym</title>
+
+
+<!-- ================= HEADER (Topo do Site / Navegação) ================= -->
+<header>
+    <!-- Logo da loja -->
+    <div class="logo">Essential Gym</div>
+
+    <!-- Menu de navegação -->
+    <nav>
+        <a href="#home">Início</a>
+        <a href="#produtos">Produtos</a>
+        <a href="login.html" id="areaCliente">Área do Cliente</a>
+        
+        <!-- Ícone do carrinho com contador -->
+        <a href="#carrinho" class="icone-carrinho">
+            Carrinho 🛒 
+            <span id="contadorCarrinho">0</span> <!-- Contador de itens -->
+        </a>
+    </nav>
+</header>
+
+<!-- ================= SEÇÃO INICIAL (Hero) ================= -->
+<section class="hero" id="home">
+    <h1>Seu Corpo... Sua Evolução.</h1>
+    <p>Os melhores suplementos e acessórios para performance máxima.</p>
+
+    <!-- Botão que leva até a seção produtos -->
+    <button class="btn" 
+        onclick="document.getElementById('produtos').scrollIntoView()">
+        Comprar Agora
+    </button>
+</section>
+
+<!-- ================= SEÇÃO PRODUTOS ================= -->
+<section class="section" id="produtos">
+    <h2>Nossos Produtos</h2>
+
+    <!-- Container onde os produtos serão inseridos via JavaScript -->
+    <div class="grid" id="listaProdutos"></div>
+</section>
+
+<!-- ================= SEÇÃO CARRINHO ================= -->
+<section class="section" id="carrinho">
+    <h2>Seu Carrinho</h2>
+
+    <!-- Lista de produtos adicionados -->
+    <div class="carrinho" id="listaCarrinho"></div>
+
+    <!-- Total da compra -->
+    <div class="total" id="total"></div>
+</section>
+
+<!-- ===== CHECKOUT ===== -->
+<section class="section" id="checkout">
+  <h2>Finalizar Compra</h2>
+
+  <div class="checkout-container">
+
+    <!-- ===== ENDEREÇO ===== -->
+    <div class="checkout-box">
+      <h3>Endereço de Entrega</h3>
+      
+      <input type="text" id="nomeCliente" placeholder="Nome Completo">
+      <input type="text" id="cep" placeholder="CEP">
+      <input type="text" id="rua" placeholder="Rua">
+      <input type="text" id="numero" placeholder="Número">
+      <input type="text" id="cidade" placeholder="Cidade">
+      <input type="text" id="estado" placeholder="Estado">
+    </div>
+
+    <!-- ===== PAGAMENTO ===== -->
+    <div class="checkout-box">
+      <h3>Forma de Pagamento</h3>
+
+      <select id="formaPagamento">
+        <option value="">Selecione</option>
+        <option value="Pix">Pix</option>
+        <option value="Cartão de Crédito">Cartão de Crédito</option>
+        <option value="Boleto">Boleto</option>
+      </select>
+
+      <button class="btn" onclick="finalizarCompra()">Finalizar Pedido</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= NOTIFICAÇÃO CENTRAL ================= -->
+<div class="notificacao" id="notificacao">
+  Produto adicionado ao carrinho!
+</div>
+
+<!-- ================= RODAPÉ ================= -->
+<footer>
+    © 2026 Essential Gym - Todos os direitos reservados
+</footer>
+
+<!-- ================= SCRIPT (JavaScript do Sistema) ================= -->
+<script>
+
+/* ======================================================
+   ARRAY DE PRODUTOS (const = variável constante)
+   Aqui ficam todos os dados dos produtos
+====================================================== */
+
+const produtos = [
+  {
+    id:1,
+    nome:"Whey Protein Growth 1kg",
+    preco:179.90,
+    imagens:[
+      "images/WheyGrowth/WheyGrowth.png",
+      "images/WheyGrowth/WheyGrowth2.png",
+      "images/WheyGrowth/WheyGrowth3.png",
+      "images/WheyGrowth/WheyGrowth4.png",
+      "images/WheyGrowth/WheyGrowth5.png",
+      "images/WheyGrowth/WheyGrowth6.png",
+      "images/WheyGrowth/WheyGrowth7.png",
+      "images/WheyGrowth/WheyGrowth8.png",
+    ]
+  },
+
+  {
+    id:2,
+    nome:"Whey Protein Max 900g",
+    preco:149.90,
+    imagens:[
+      "images/WheyMax/WheyMax.png",
+      "images/WheyMax/WheyMax2.png",
+      "images/WheyMax/WheyMax3.png",
+      "images/WheyMax/WheyMax4.png",
+    ]
+  },
+
+  {
+    id:3,
+    nome:"Creatina 300g - 250g",
+    preco:69.90,
+    imagens:[
+      "images/Creatine/CreatineGrowth.png",
+      "images/Creatine/CreatineIntegral.png",
+      "images/Creatine/CreatineMax.png"
+    ]
+  },
+
+  {
+    id:4,
+    nome:"Pré-Treino Haze 300g",
+    preco:129.90,
+    imagens:[
+      "images/Pré-Treino/Pré-TreinoHaze.png",
+      "images/Pré-Treino/Pré-TreinoHaze2.png"
+    ]
+  },
+
+  {
+    id:5,
+    nome:"Pasta de Amendoim Dr.Peanut",
+    preco:59.90,
+    imagens:[
+      "images/PastaAmendoim/PastaAmendoim.png",
+      "images/PastaAmendoim/PastaAmendoim2.png",
+      "images/PastaAmendoim/PastaAmendoim3.png",
+      "images/PastaAmendoim/PastaAmendoim4.png",
+      "images/PastaAmendoim/PastaAmendoim5.png",
+      "images/PastaAmendoim/PastaAmendoim6.png"
+    ]
+  }
+];
+
+/* ======================================================
+   CARRINHO (let = variável que pode mudar)
+   Busca do LocalStorage ou cria vazio
+====================================================== */
+
+let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+
+/* ======================================================
+   FUNÇÃO: renderProdutos()
+   Responsável por mostrar os produtos na tela
+====================================================== */
+
+function renderProdutos(){
+    const container = document.getElementById("listaProdutos");
+    container.innerHTML="";
+
+    produtos.forEach(p=>{
+        container.innerHTML+=`
+        <div class="card">
+
+            <!-- Carrossel do Produto -->
+            <div class="carrossel-produto" id="carrossel-${p.id}">
+                ${p.imagens.map((img,i)=>`
+                    <img src="${img}" 
+                         class="slide-produto ${i===0 ? 'ativa' : ''}">
+                `).join("")}
+
+                <!-- Botões do carrossel -->
+                <button class="prev-produto" 
+                    onclick="mudarSlide(${p.id}, -1)">&#10094;</button>
+
+                <button class="next-produto" 
+                    onclick="mudarSlide(${p.id}, 1)">&#10095;</button>
+            </div>
+
+            <!-- Nome do Produto -->
+            <h3>${p.nome}</h3>
+
+            <!-- Preço -->
+            <p class="preco">R$ ${p.preco.toFixed(2)}</p>
+
+            <!-- Botão adicionar -->
+            <button class="btn" 
+                onclick="addCarrinho(${p.id})">
+                Adicionar
+            </button>
+
+        </div>
+        `;
+    });
+}
+
+/* ======================================================
+   FUNÇÃO: mudarSlide()
+   Controla o carrossel de imagens
+====================================================== */
+
+function mudarSlide(id, direcao){
+    const carrossel = document.getElementById(`carrossel-${id}`);
+    const slides = carrossel.querySelectorAll(".slide-produto");
+
+    let indiceAtual = [...slides]
+        .findIndex(slide => slide.classList.contains("ativa"));
+
+    slides[indiceAtual].classList.remove("ativa");
+
+    let novoIndice = 
+        (indiceAtual + direcao + slides.length) % slides.length;
+
+    slides[novoIndice].classList.add("ativa");
+}
+
+/* ======================================================
+   FUNÇÃO: addCarrinho()
+   Adiciona produto ao carrinho
+====================================================== */
+
+function addCarrinho(id){
+  const produto = produtos.find(p=>p.id===id);
+
+  carrinho.push(produto);
+
+  localStorage.setItem("carrinho",JSON.stringify(carrinho));
+
+  atualizarContador();
+  mostrarNotificacao();
+  renderCarrinho();
+}
+
+/* ======================================================
+   FUNÇÃO: atualizarContador()
+   Atualiza número do carrinho
+====================================================== */
+
+function atualizarContador(){
+  const contador = document.getElementById("contadorCarrinho");
+  contador.innerText = carrinho.length;
+}
+
+/* ======================================================
+   FUNÇÃO: mostrarNotificacao()
+   Mostra aviso central temporário
+====================================================== */
+
+function mostrarNotificacao(){
+  const not = document.getElementById("notificacao");
+  not.classList.add("ativa");
+
+  setTimeout(()=>{
+    not.classList.remove("ativa");
+  },2000);
+}
+
+/* ======================================================
+   FUNÇÃO: remover()
+   Remove item do carrinho
+====================================================== */
+
+function remover(index){
+  carrinho.splice(index,1);
+  localStorage.setItem("carrinho",JSON.stringify(carrinho));
+  renderCarrinho();
+}
+
+/* ======================================================
+   FUNÇÃO: renderCarrinho()
+   Mostra itens do carrinho e calcula total
+====================================================== */
+
+function renderCarrinho(){
+    const container = document.getElementById("listaCarrinho");
+    const totalEl = document.getElementById("total");
+
+    container.innerHTML="";
+    let total=0;
+
+    carrinho.forEach((item,index)=>{
+        total+=item.preco;
+
+        container.innerHTML+=`
+        <div class="item-carrinho">
+            <span>${item.nome}</span>
+            <span>R$ ${item.preco.toFixed(2)}</span>
+            <button onclick="remover(${index})">❌</button>
+        </div>
+        `;
+    });
+
+    totalEl.innerText="Total: R$ "+total.toFixed(2);
+}
+
+/* ======================================================
+   FUNÇÃO: finalizarCompra()
+   Finaliza a Compra dos Produtos
+====================================================== */
+
+function finalizarCompra(){
+
+  if(carrinho.length === 0){
+    alert("Seu carrinho está vazio!");
+    return;
+  }
+
+  const nome = document.getElementById("nomeCliente").value;
+  const cep = document.getElementById("cep").value;
+  const rua = document.getElementById("rua").value;
+  const numero = document.getElementById("numero").value;
+  const cidade = document.getElementById("cidade").value;
+  const estado = document.getElementById("estado").value;
+  const pagamento = document.getElementById("formaPagamento").value;
+
+  if(!nome || !cep || !rua || !numero || !cidade || !estado || !pagamento){
+    alert("Preencha todos os campos!");
+    return;
+  }
+
+  alert("Compra realizada com sucesso! 💪🔥");
+
+  carrinho = [];
+  localStorage.removeItem("carrinho");
+
+}
+
+/* ======================================================
+   INICIALIZAÇÃO DO SISTEMA
+====================================================== */
+
+renderProdutos();
+renderCarrinho();
+atualizarContador();
+
+</script>
+
+
+
+<style>
+
+/* ===== RESET BÁSICO ===== */
+    
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:Arial, Helvetica, sans-serif;
+    }
+    
+    body{
+        background:#0f0f0f;
+        color:#fff;
+    }
+    
+/* ===== HEADER / NAVBAR ===== */
+    
+    header{
+        background:#000;
+        padding:20px 8%;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        position:sticky;
+        top:0;
+        z-index:1000;
+    }
+    
+    .logo{
+        font-size:22px;
+        font-weight:bold;
+        color:#002fc9;
+    }
+    
+    nav a{
+        color:#fff;
+        text-decoration:none;
+        margin-left:20px;
+        font-weight:500;
+        transition:0.3s;
+    }
+    
+    nav a:hover{
+        color:#002fc9;
+    }
+    
+/* ===== CONTADOR DO CARRINHO ===== */
+    
+    .icone-carrinho{
+        position:relative;
+    }
+    
+    #contadorCarrinho{
+        background:#002fc9;
+        color:#000;
+        padding:3px 8px;
+        border-radius:50%;
+        font-size:12px;
+        font-weight:bold;
+        margin-left:5px;
+    }
+    
+/* ===== HERO (SEÇÃO PRINCIPAL) ===== */
+    
+    .hero{
+        height:80vh;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        text-align:center;
+        padding:0 20px;
+    }
+    
+    .hero h1{
+        font-size:40px;
+        margin-bottom:15px;
+    }
+    
+    .hero p{
+        font-size:18px;
+        margin-bottom:25px;
+        color:#ccc;
+    }
+    
+    .btn{
+        background:#002fc9;
+        color:#000;
+        padding:12px 25px;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        font-weight:bold;
+        transition:0.3s;
+    }
+    
+    .btn:hover{
+        background:#002fc9;
+    }
+    
+/* ===== SEÇÕES GERAIS ===== */
+    
+    .section{
+        padding:60px 8%;
+    }
+    
+    .section h2{
+        margin-bottom:40px;
+        text-align:center;
+    }
+    
+/* ===== GRID DE PRODUTOS ===== */
+    
+    .grid{
+        display:grid;
+        grid-template-columns:repeat(auto-fit, minmax(250px,1fr));
+        gap:30px;
+    }
+    
+/* ===== CARD DE PRODUTOS ===== */
+    
+    .card{
+        background:#1a1a1a;
+        padding:20px;
+        border-radius:12px;
+        text-align:center;
+        transition:0.3s;
+    }
+    
+    .card:hover{
+        transform:translateY(-5px);
+    }
+    
+    .card h3{
+        margin:15px 0;
+    }
+    
+    .preco{
+        color:#002fc9;
+        font-weight:bold;
+        margin-bottom:15px;
+    }
+    
+/* ===== CARROSSEL DE PRODUTOS ===== */
+    
+    .carrossel-produto{
+        position:relative;
+        width:100%;
+        height:200px;
+        overflow:hidden;
+    }
+    
+    .slide-produto{
+        width:100%;
+        height:200px;
+        object-fit:cover;
+        display:none;
+        border-radius:10px;
+    }
+    
+    .slide-produto.ativa{
+        display:block;
+    }
+    
+/* ===== BOTÕES DO CARROSSEL ===== */
+    
+    .prev-produto,
+    .next-produto{
+        position:absolute;
+        top:50%;
+        transform:translateY(-50%);
+        background:rgba(0,0,0,0.6);
+        border:none;
+        color:#fff;
+        padding:5px 10px;
+        cursor:pointer;
+        font-size:18px;
+    }
+    
+    .prev-produto{
+        left:5px;
+    }
+    
+    .next-produto{
+        right:5px;
+    }
+    
+/* ===== CARRINHO ===== */
+    
+    .carrinho{
+        max-width:600px;
+        margin:0 auto;
+    }
+    
+    .item-carrinho{
+        display:flex;
+        justify-content:space-between;
+        background:#1a1a1a;
+        padding:12px 15px;
+        margin-bottom:10px;
+        border-radius:8px;
+    }
+    
+    .item-carrinho button{
+        background:#1a1a1a;
+        border:none;
+        padding:5px 10px;
+        color:#fff;
+        cursor:pointer;
+        border-radius:5px;
+    }
+    
+    .total{
+        text-align:right;
+        margin-top:20px;
+        font-size:18px;
+        font-weight:bold;
+    }
+    
+/* ===== NOTIFICAÇÃO CENTRAL ===== */
+    
+    .notificacao{
+        position:fixed;
+        top:10%;
+        left:50%;
+        transform:translate(-50%, -50%) scale(0.8);
+        background:#002fc9;
+        color:#000;
+        padding:25px 40px;
+        border-radius:12px;
+        font-size:18px;
+        font-weight:bold;
+        opacity:0;
+        transition:all .3s ease;
+        z-index:3000;
+        box-shadow:0 0 30px rgba(60, 0, 255, 0.6);
+    }
+    
+    .notificacao.ativa{
+        opacity:1;
+        transform:translate(-50%, -50%) scale(1);
+    }
+
+/* ===== CHECKOUT ===== */
+
+    .checkout-container{
+        display:flex;
+        gap:40px;
+        flex-wrap:wrap;
+    }
+
+    .checkout-box{
+        flex:1;
+        min-width:280px;
+        background:#1a1a1a;
+        padding:20px;
+        border-radius:12px;
+    }
+
+    .checkout-box h3{
+        margin-bottom:15px;
+    }
+
+    .checkout-box input,
+    .checkout-box select{
+        width:100%;
+        padding:10px;
+        margin-bottom:12px;
+        border:none;
+        border-radius:6px;
+        background:#333;
+        color:#fff;
+    }
+    
+/* ===== RODAPÉ ===== */
+    
+    footer{
+        background:#000;
+        text-align:center;
+        padding:20px;
+        margin-top:40px;
+        font-size:14px;
+        color:#aaa;
+    }
+</style>

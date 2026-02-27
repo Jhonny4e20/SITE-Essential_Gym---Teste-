@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do Cliente - Essential Gym</title>
+
+<header>
+    <!-- Logo da loja -->
+    <div class="logo">Essential Gym</div>
+
+    <!-- Menu de navegação -->
+    <nav>
+        <a href="index.html">Início</a>
+    </nav>
+</header>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="loginBox">
+        <h2>Login</h2>
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="senha" placeholder="Senha">
+        <button onclick="login()">Entrar</button>
+        <p class="link" onclick="mostrarCadastro()">Criar conta</p>
+    </div>
+
+    <div id="cadastroBox" style="display:none;">
+        <h2>Cadastrar</h2>
+        <input type="text" id="nome" placeholder="Nome">
+        <input type="email" id="emailCad" placeholder="Email">
+        <input type="password" id="senhaCad" placeholder="Senha">
+        <button onclick="cadastrar()">Cadastrar</button>
+        <p class="link" onclick="mostrarLogin()">Já tenho conta</p>
+    </div>
+
+</div>
+
+<script>
+    
+    function mostrarCadastro(){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("cadastroBox").style.display="block";
+    }
+    
+    function mostrarLogin(){
+        document.getElementById("cadastroBox").style.display="none";
+        document.getElementById("loginBox").style.display="block";
+    }
+    
+    function cadastrar(){
+        const nome = document.getElementById("nome").value;
+        const email = document.getElementById("emailCad").value;
+        const senha = document.getElementById("senhaCad").value;
+        
+        if(!nome || !email || !senha){
+            alert("Preencha todos os campos!");
+            return;
+    }
+
+    const usuario = {nome,email,senha};
+    localStorage.setItem("usuarioCadastrado",JSON.stringify(usuario));
+
+    alert("Cadastro realizado com sucesso!");
+    mostrarLogin();
+}
+
+function login(){
+    const email = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+    
+    const usuarioSalvo = JSON.parse(localStorage.getItem("usuarioCadastrado"));
+
+    if(!usuarioSalvo){
+        alert("Nenhum usuário cadastrado.");
+        return;
+    }
+
+    if(email === usuarioSalvo.email && senha === usuarioSalvo.senha){
+        alert("Login realizado com sucesso! 💪🔥");
+        window.location.href = "index.html";
+    } else {
+        alert("Email ou senha incorretos!");
+    }
+}
+
+</script>
+
+    <style>
+        
+    header{
+        background:#000;
+        padding:20px 8%;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        position:sticky;
+        top:10%;
+        z-index:1000;
+    }
+        
+    .logo{
+        font-size:22px;
+        font-weight:bold;
+        color:#002fc9;
+    }
+        
+    nav a{
+        color:#fff;
+        text-decoration:none;
+        margin-left:20px;
+        font-weight:500;
+        transition:0.3s;
+    }
+        
+    nav a:hover{
+        color:#002fc9;
+    }
+    
+    body{
+        background:#0f0f0f;
+        color:#fff;
+        font-family:Arial, sans-serif;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+    }
+    
+    .container{
+        background:#1a1a1a;
+        padding:40px;
+        border-radius:12px;
+        width:350px;
+        text-align:center;
+    }
+    
+    input{
+        width:100%;
+        padding:10px;
+        margin-bottom:12px;
+        border:none;
+        border-radius:6px;
+        background:#333;
+        color:#fff;
+    }
+    
+    button{
+        background:#002fc9;
+        color:#000;
+        padding:10px;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+        font-weight:bold;
+        width:100%;
+    }
+    
+    .link{
+        margin-top:10px;
+        font-size:14px;
+        color:#002fc9;
+        cursor:pointer;
+    }
+    </style>
+    
+</body>
+</html>
